@@ -1,0 +1,13 @@
+product_id,product_name,category,price_cents,cost_cents
+1,Wireless Headphones,electronics,12999,7200
+2,Smart Watch,electronics,24999,14800
+3,USB-C Dock,electronics,8999,4600
+4,Ergonomic Chair,home_office,34999,21000
+5,Standing Desk,home_office,54999,33800
+6,Monitor Light Bar,home_office,7999,3900
+7,Yoga Mat Pro,fitness,4999,2100
+8,Resistance Bands Set,fitness,2999,1100
+9,Smart Water Bottle,fitness,3999,1750
+10,Organic Coffee Beans 1kg,grocery,2499,1320
+11,Protein Bars 12-pack,grocery,3499,1980
+12,Herbal Tea Collection,grocery,1999,940

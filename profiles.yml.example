@@ -1,0 +1,8 @@
+# Copy to profiles.yml in this folder (or ~/.dbt/profiles.yml) and adjust.
+ecommerce_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: analytics.duckdb
+      threads: 4

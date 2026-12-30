@@ -1,0 +1,92 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: >
+      Order fact table (incremental). GMV = list price x quantity;
+      net revenue counts completed orders only; gross margin deducts
+      product cost. Refunds are tracked separately, never netted silently.
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: customer_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: status
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['completed', 'refunded', 'cancelled']
+
+  - name: dim_customers
+    description: Customer dimension with lifetime revenue, repeat flag and subscription status.
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+      - name: lifetime_net_revenue_eur
+        tests: [not_null]
+
+  - name: mart_monthly_revenue
+    description: Monthly GMV, net revenue, AOV, refund rate, margin rate and MoM growth.
+    columns:
+      - name: month
+        tests: [unique, not_null]
+      - name: net_revenue_eur
+        tests: [not_null]
+
+  - name: mart_channel_performance
+    description: >
+      Channel economics: CAC = spend / acquired customers;
+      LTV = lifetime net revenue per acquired customer;
+      ROAS = lifetime net revenue / spend.
+    columns:
+      - name: channel
+        tests: [unique, not_null]
+      - name: cac_eur
+        tests: [not_null]
+
+  - name: mart_funnel_monthly
+    description: Monthly sessions -> cart -> checkout -> purchase funnel by channel.
+    columns:
+      - name: month
+        tests: [not_null]
+      - name: conversion_rate
+        tests: [not_null]
+
+  - name: mart_subscription_churn
+    description: Monthly active subscriptions, new, churned, churn rate and MRR by plan.
+    columns:
+      - name: month
+        tests: [not_null]
+      - name: plan
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['basic', 'pro', 'premium']
+
+  - name: mart_cohort_retention
+    description: Signup-cohort retention by months since signup.
+    columns:
+      - name: cohort_month
+        tests: [not_null]
+
+  - name: mart_rfm_segments
+    description: RFM quintile scores and CRM segments per buying customer.
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+      - name: rfm_segment
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Champions', 'Loyal', 'New / Promising', 'At Risk',
+                         'Hibernating', 'Needs Attention']
+
+  - name: mart_customer_ltv
+    description: Cohort LTV per acquired and per buying customer, by channel.
+    columns:
+      - name: cohort_month
+        tests: [not_null]

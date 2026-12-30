@@ -1,0 +1,93 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: Cleaned customers, one row per customer.
+    columns:
+      - name: customer_id
+        description: Primary key.
+        tests: [unique, not_null]
+      - name: country
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['DE', 'AT', 'NL', 'FR', 'IL']
+      - name: acquisition_channel
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['organic', 'paid_search', 'social', 'referral', 'email']
+
+  - name: stg_products
+    description: Product catalogue with prices in euros.
+    columns:
+      - name: product_id
+        tests: [unique, not_null]
+
+  - name: stg_orders
+    description: All orders including refunded and cancelled.
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: customer_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: product_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+      - name: status
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['completed', 'refunded', 'cancelled']
+
+  - name: stg_subscriptions
+    description: Subscriptions with plan, price and churn date.
+    columns:
+      - name: subscription_id
+        tests: [unique, not_null]
+      - name: customer_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: plan
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['basic', 'pro', 'premium']
+
+  - name: stg_sessions
+    description: Web sessions with funnel flags (cart, checkout, purchase).
+    columns:
+      - name: session_id
+        tests: [unique, not_null]
+      - name: customer_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: channel
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['organic', 'paid_search', 'social', 'referral', 'email']
+
+  - name: stg_marketing_spend
+    description: Monthly marketing spend per acquisition channel, in euros.
+    columns:
+      - name: month
+        tests: [not_null]
+      - name: channel
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['organic', 'paid_search', 'social', 'referral', 'email']
